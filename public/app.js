@@ -965,16 +965,29 @@
   // --------------------------------------------------------------------------
   // 9. ADMIN DASHBOARD
   // --------------------------------------------------------------------------
+  let adminPollTimer = null;
+
   async function switchView(view) {
     state.activeView = view;
     const storeEl = document.getElementById('storefrontView');
     const adminEl = document.getElementById('adminView');
+
+    if (adminPollTimer) {
+      clearInterval(adminPollTimer);
+      adminPollTimer = null;
+    }
 
     if (view === 'admin' && state.session.isAdmin) {
       storeEl.classList.add('hidden');
       adminEl.classList.remove('hidden');
       await loadAdminOrders();
       renderAdminDashboard();
+      adminPollTimer = setInterval(async () => {
+        if (state.activeView === 'admin' && state.session.isAdmin) {
+          await loadAdminOrders();
+          renderAdminDashboard();
+        }
+      }, 10000);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       adminEl.classList.add('hidden');
@@ -1069,8 +1082,9 @@
             <td><strong>${escapeHtml(o.id)}</strong></td>
             <td>${new Date(o.date).toLocaleDateString()}</td>
             <td>
-              <div>${escapeHtml(o.customer.fullName)}</div>
-              <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(o.customer.email)}</div>
+              <div><strong>${escapeHtml(o.customer.fullName)}</strong></div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(o.customer.email)} &middot; ${escapeHtml(o.customer.phone || '')}</div>
+              <div style="font-size:0.72rem; color:var(--text-slate);">${escapeHtml(o.customer.address || '')}, ${escapeHtml(o.customer.city || '')} ${escapeHtml(o.customer.postal || '')}</div>
             </td>
             <td>${o.items.map((i) => `${i.quantity}&times; ${escapeHtml(i.title)}`).join('<br/>')}</td>
             <td><strong>${formatMoneyExact(o.total)}</strong></td>
