@@ -2,7 +2,7 @@ services:
   - type: web
     name: velora-store
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm install
     startCommand: npm start
     envVars:
@@ -13,7 +13,7 @@ services:
       - key: ADMIN_EMAIL
         value: admin@velora.com
       - key: ADMIN_PASSWORD
-        value: change-this-password
+        value: VeloraAdmin2026!
       - key: BASE_URL
         sync: false
       - key: STRIPE_SECRET_KEY
@@ -28,7 +28,3 @@ services:
         sync: false
       - key: SMTP_FROM
         value: '"VELORA Maison" <concierge@velora.com>'
-    disk:
-      name: velora-data
-      mountPath: /opt/render/project/src/data
-      sizeGB: 1
